@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!-- Sama seperti Modul 3: NameNode berada di host "master" port 8020 -->
+<configuration>
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://master:8020</value>
+  </property>
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>/home/praktikan/hadoopdata/tmp</value>
+  </property>
+  <!-- agar Jupyter/Spark dari user ubuntu bisa impersonate dengan aman -->
+  <property>
+    <name>hadoop.proxyuser.praktikan.hosts</name>
+    <value>*</value>
+  </property>
+  <property>
+    <name>hadoop.proxyuser.praktikan.groups</name>
+    <value>*</value>
+  </property>
+</configuration>

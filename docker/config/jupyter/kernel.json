@@ -1,0 +1,13 @@
+{
+  "display_name": "PySpark (YARN)",
+  "language": "python",
+  "argv": ["python3", "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+  "env": {
+    "SPARK_HOME": "/usr/local/spark",
+    "HADOOP_CONF_DIR": "/usr/local/Hadoop/etc/hadoop",
+    "YARN_CONF_DIR": "/usr/local/Hadoop/etc/hadoop",
+    "JAVA_HOME": "/usr/lib/jvm/java-8-openjdk",
+    "PYSPARK_PYTHON": "python3",
+    "PYTHONPATH": "/usr/local/spark/python:/usr/local/spark/python/lib/py4j-0.10.9.7-src.zip"
+  }
+}

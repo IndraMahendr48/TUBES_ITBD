@@ -1,0 +1,94 @@
+# ---------------------------------------------------------------------------
+# Mini Project ITBD: cluster Big Data 1 Master + 2 Slave di Docker
+#   master : NameNode, ResourceManager, Spark client (spark-submit), Jupyter
+#   slave1 : DataNode, NodeManager
+#   slave2 : DataNode, NodeManager
+#   kafka  : ZooKeeper + Kafka broker
+#   mysql  : MySQL 8.0 (sumber data batch)
+# Jalankan:  docker compose up -d --build
+# ---------------------------------------------------------------------------
+name: itbd
+
+x-bigdata: &bigdata
+  image: itbd-bigdata:1.0
+  restart: unless-stopped
+  init: true            # agar container berhenti dengan cepat & rapi
+  networks: [bigdata]
+  environment:
+    TZ: Asia/Jakarta
+
+services:
+  slave1:
+    <<: *bigdata
+    build:
+      context: ./docker
+    hostname: slave1
+    container_name: slave1
+    environment: { NODE_ROLE: slave, TZ: Asia/Jakarta }
+    volumes:
+      - slave1-data:/home/praktikan/hadoopdata
+
+  slave2:
+    <<: *bigdata
+    hostname: slave2
+    container_name: slave2
+    environment: { NODE_ROLE: slave, TZ: Asia/Jakarta }
+    volumes:
+      - slave2-data:/home/praktikan/hadoopdata
+    depends_on: [slave1]   # menunggu image selesai di-build oleh slave1
+
+  master:
+    <<: *bigdata
+    hostname: master
+    container_name: master
+    environment: { NODE_ROLE: master, TZ: Asia/Jakarta }
+    depends_on: [slave1, slave2, kafka, mysql]
+    volumes:
+      - master-data:/home/praktikan/hadoopdata
+      - ./:/home/praktikan/miniproject          # kode, notebook, data proyek
+    ports:
+      - "127.0.0.1:9870:9870"   # HDFS NameNode UI
+      - "127.0.0.1:8088:8088"   # YARN ResourceManager UI
+      - "127.0.0.1:8888:8888"   # Jupyter Notebook
+      - "127.0.0.1:4040:4040"   # Spark UI (saat job berjalan)
+
+  kafka:
+    <<: *bigdata
+    hostname: kafka
+    container_name: kafka
+    environment: { NODE_ROLE: kafka, TZ: Asia/Jakarta }
+    depends_on: [slave1]
+    volumes:
+      - kafka-data:/home/praktikan/kafkadata
+    ports:
+      - "127.0.0.1:29092:29092" # akses Kafka dari Mac (opsional)
+
+  mysql:
+    image: mysql:8.0
+    hostname: mysql
+    container_name: mysql
+    restart: unless-stopped
+    networks: [bigdata]
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ecommerce
+      MYSQL_USER: praktikan          # sama seperti Modul 9
+      MYSQL_PASSWORD: praktikan
+      TZ: Asia/Jakarta
+    command: ["--local-infile=1", "--secure-file-priv=", "--character-set-server=utf8mb4"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./data:/data:ro             # dataset (Olist CSV) untuk LOAD DATA
+    ports:
+      - "127.0.0.1:3308:3306"       # 3307 sudah dipakai container lain di Mac ini
+
+networks:
+  bigdata:
+    name: itbd-bigdata
+
+volumes:
+  master-data:
+  slave1-data:
+  slave2-data:
+  kafka-data:
+  mysql-data:

@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-08T18:14:49.618770+00:00", "topic": "ecommerce_transactions", "sent": 1000, "normal": 856, "dirty": 31, "anomaly": 113}
+{"timestamp": "2026-12-08T18:15:16.728984+00:00", "topic": "ecommerce_transactions", "sent": 500, "normal": 433, "dirty": 9, "anomaly": 58}
